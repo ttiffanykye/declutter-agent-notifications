@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   contacts,
   messagesByContact,
   channelPostsByContact,
 } from '../data'
-import { Avatar } from './common'
+import { Avatar, ChevronDown, DemoArrow } from './common'
 import './ActivityList.css'
 
 function flattenText(text) {
@@ -83,20 +83,81 @@ const FILTERS = [
   { id: 'tag-mention', label: 'Tag Mentions', match: (e) => e.type === 'tag-mention' },
 ]
 
-export default function ActivityList({ events, activeEventId, onSelectEvent }) {
+function ActivityItem({ event, activeEventId, onSelectEvent, quiet = false, showDemoArrow = false }) {
+  const resolved = resolveEvent(event)
+  if (!resolved) return null
+  const { actor, actionLabel, contentPreview, locationLabel } = resolved
+  const isSelected = event.id === activeEventId
+  const isUnread = !quiet && event.unread
+
+  return (
+    <button
+      type="button"
+      className={`activity-item${isSelected ? ' activity-item-selected' : ''}${isUnread ? ' activity-item-unread' : ''}${quiet ? ' activity-item-quiet' : ''}${showDemoArrow ? ' activity-demo-target' : ''}`}
+      onClick={() => onSelectEvent(event)}
+      aria-current={isSelected ? 'true' : undefined}
+    >
+      <div className="activity-avatar-wrap">
+        <Avatar contact={actor} size={32} />
+        {event.type === 'reaction' && <ReactionBadge emoji={event.emoji} />}
+        {event.type === 'reply' && <ReplyBadge />}
+        {event.type === 'mention' && <MentionBadge />}
+      </div>
+      <div className="activity-body">
+        <div className="activity-title">
+          <span className="activity-actor">{actor.name}</span>{' '}
+          <span className="activity-action">{actionLabel}</span>
+        </div>
+        {contentPreview && <div className="activity-preview">{contentPreview}</div>}
+        <div className="activity-meta">
+          <span className="activity-location">{locationLabel}</span>
+          <span className="activity-meta-sep">·</span>
+          <span className="activity-time">{event.time}</span>
+        </div>
+      </div>
+      {isUnread && <span className="activity-unread-dot" aria-label="unread" />}
+      {showDemoArrow && <span className="activity-demo-hint" aria-hidden="true"><DemoArrow direction="left" /></span>}
+    </button>
+  )
+}
+
+function AggregatedReactions({ event, activeEventId, onSelectEvent, demoTarget, onAdvanceDemo }) {
+  const actor = contacts.find((contact) => contact.id === event.actorId)
+  const conversationCount = new Set(event.members.map((member) => member.chatId)).size
+  const showDemoArrow = demoTarget === 'aggregate' && event.actorId === 4
+  return (
+    <details className="activity-aggregate" onToggle={(e) => {
+      if (e.currentTarget.open && showDemoArrow) onAdvanceDemo()
+    }}>
+      <summary className={`activity-item${event.unread ? ' activity-item-unread' : ''}${showDemoArrow ? ' activity-demo-target' : ''}`}>
+        <Avatar contact={actor} size={32} />
+        <div className="activity-body">
+          <div className="activity-title">{actor.name} reacted to {event.members.length} of your messages</div>
+          <div className="activity-preview">{[...new Set(event.members.map((member) => member.emoji))].join(' ')} across {conversationCount} conversation{conversationCount === 1 ? '' : 's'}</div>
+          <div className="activity-meta">{event.time}</div>
+        </div>
+        {!showDemoArrow && <span className="activity-expand-icon" aria-hidden="true"><ChevronDown /></span>}
+        {showDemoArrow && <span className="activity-demo-hint" aria-hidden="true"><DemoArrow direction="left" /></span>}
+        {event.unread && <span className="activity-unread-dot" aria-label="unread" />}
+      </summary>
+      <div className="activity-aggregate-children">
+        {event.members.map((member) => (
+          <ActivityItem key={member.id} event={member} activeEventId={activeEventId} onSelectEvent={onSelectEvent} showDemoArrow={demoTarget === member.id} />
+        ))}
+      </div>
+    </details>
+  )
+}
+
+export default function ActivityList({ feed, option, activeEventId, onSelectEvent, demoTarget, onAdvanceDemo }) {
   const [activeFilter, setActiveFilter] = useState(null)
   const toggleFilter = (id) => setActiveFilter((prev) => (prev === id ? null : id))
-
-  const resolved = useMemo(() => {
-    const filter = FILTERS.find((f) => f.id === activeFilter)
-    const filtered = filter ? events.filter(filter.match) : events
-    return filtered
-      .map((event) => {
-        const r = resolveEvent(event)
-        return r ? { event, ...r } : null
-      })
-      .filter(Boolean)
-  }, [events, activeFilter])
+  const filter = FILTERS.find((item) => item.id === activeFilter)
+  const visible = filter ? feed.primary.filter(filter.match) : feed.primary
+  function selectEvent(event) {
+    onSelectEvent(event)
+    if (demoTarget === event.id) onAdvanceDemo()
+  }
 
   return (
     <aside className="activity-rail">
@@ -121,44 +182,30 @@ export default function ActivityList({ events, activeEventId, onSelectEvent }) {
       </div>
       <div className="activity-rail-divider" />
       <div className="activity-rail-list">
-        {resolved.length === 0 && (
+        {visible.length === 0 && (
           <div className="activity-rail-empty">
-            No {FILTERS.find((f) => f.id === activeFilter)?.label.toLowerCase()} notifications.
+            No {filter ? `${filter.label.toLowerCase()} ` : ''}notifications.
           </div>
         )}
-        {resolved.map(({ event, actor, actionLabel, contentPreview, locationLabel }) => {
-          const isSelected = event.id === activeEventId
-          const isUnread = event.unread && !isSelected
-          return (
-            <button
-              key={event.id}
-              type="button"
-              className={`activity-item${isSelected ? ' activity-item-selected' : ''}${isUnread ? ' activity-item-unread' : ''}`}
-              onClick={() => onSelectEvent(event)}
-            >
-              <div className="activity-avatar-wrap">
-                <Avatar contact={actor} size={32} />
-                {event.type === 'reaction' && <ReactionBadge emoji={event.emoji} />}
-                {event.type === 'reply' && <ReplyBadge />}
-                {event.type === 'mention' && <MentionBadge />}
-              </div>
-              <div className="activity-body">
-                <div className="activity-title">
-                  <span className="activity-actor">{actor.name}</span>{' '}
-                  <span className="activity-action">{actionLabel}</span>
-                </div>
-                {contentPreview && <div className="activity-preview">{contentPreview}</div>}
-                <div className="activity-meta">
-                  <span className="activity-location">{locationLabel}</span>
-                  <span className="activity-meta-sep">·</span>
-                  <span className="activity-time">{event.time}</span>
-                </div>
-              </div>
-              {isUnread && <span className="activity-unread-dot" aria-label="unread" />}
-            </button>
-          )
-        })}
+        {visible.map((event) => event.members ? (
+          <AggregatedReactions key={event.id} event={event} activeEventId={activeEventId} onSelectEvent={selectEvent} demoTarget={demoTarget} onAdvanceDemo={onAdvanceDemo} />
+        ) : (
+          <ActivityItem key={event.id} event={event} activeEventId={activeEventId} onSelectEvent={selectEvent} showDemoArrow={demoTarget === event.id} />
+        ))}
       </div>
+      {option === '3' && !activeFilter && (
+          <details className="activity-quiet-section" onToggle={(e) => {
+            if (e.currentTarget.open && demoTarget === 'quiet') onAdvanceDemo()
+          }}>
+            <summary className={demoTarget === 'quiet' ? 'activity-demo-target' : undefined}>
+              <strong>Agent reactions <span>{feed.quiet.length}</span></strong>
+              {demoTarget === 'quiet' && <span className="activity-demo-hint" aria-hidden="true"><DemoArrow direction="left" /></span>}
+            </summary>
+            {feed.quiet.map((event) => (
+              <ActivityItem key={event.id} event={event} activeEventId={activeEventId} onSelectEvent={selectEvent} quiet showDemoArrow={demoTarget === event.id} />
+            ))}
+          </details>
+      )}
     </aside>
   )
 }

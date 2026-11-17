@@ -152,9 +152,11 @@ export default function ChatView({
       setThreadRailOpen(true)
     }
     if (intentMatches && navIntent.highlightMessageId) {
+      setShowSessions(false)
+      setActiveSessionId(null)
       setHighlightMessageId(navIntent.highlightMessageId)
     }
-    if (intentMatches) clearNavIntent()
+    if (intentMatches) setNavIntentCursor(navIntent)
   } else if (navIntent !== navIntentCursor && navIntent?.chatId === activeChatId) {
     setNavIntentCursor(navIntent)
     if ('sessionId' in navIntent) {
@@ -166,10 +168,15 @@ export default function ChatView({
       setThreadRailOpen(true)
     }
     if (navIntent.highlightMessageId) {
+      setShowSessions(false)
+      setActiveSessionId(null)
       setHighlightMessageId(navIntent.highlightMessageId)
     }
-    clearNavIntent()
   }
+
+  useEffect(() => {
+    if (navIntent?.chatId === activeChatId) clearNavIntent()
+  }, [navIntent, activeChatId, clearNavIntent])
 
   useEffect(() => {
     if (highlightMessageId) {

@@ -10,14 +10,15 @@ import {
 import { PresenceBadge } from '@fluentui/react-components'
 import { currentUser } from '../data/contacts'
 import { Avatar } from './common'
+import { teamsLogo } from '../shared/assets'
 import TitleBarMoreMenu from './TitleBarMoreMenu'
 import './TitleBar.css'
 
-export default function TitleBar({ onShowFre }) {
+export default function TitleBar() {
   return (
     <header className="title-bar">
       <div className="title-bar-left">
-        <img className="title-bar-logo" src="/teams-logo.png" alt="Microsoft Teams" />
+        <img className="title-bar-logo" src={teamsLogo} alt="Microsoft Teams" />
       </div>
 
       <div className="title-bar-center">
@@ -34,7 +35,7 @@ export default function TitleBar({ onShowFre }) {
       </div>
 
       <div className="title-bar-right">
-        <TitleBarMoreMenu onShowFre={onShowFre}>
+        <TitleBarMoreMenu>
           <button type="button" className="title-bar-more-button" aria-label="More options">
             <MoreHorizontalRegular />
           </button>

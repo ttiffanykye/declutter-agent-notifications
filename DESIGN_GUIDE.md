@@ -2,6 +2,16 @@
 
 ## Color Palette
 
+### Agent notification comparison
+
+- Keep the three-option demo selector outside and above the Teams shell. Use a white toolbar, neutral segmented-control track, and a white selected option with Teams-purple text.
+- Preserve the shared Teams chrome and conversation content across all options. A compact neutral explanation strip identifies the active treatment; demo controls are not proposed Teams product chrome.
+- All demo captions, metrics, policy explanations, instructional text, and the prototype overview belong outside and above the Teams interface. Never place explanatory notes in Activity, notification rows, or Teams menus. Inside the shell, keep only functional proposed UI: notifications, summary expanders, and the Agent reactions section.
+- Aggregate: expandable daily agent summaries with existing avatars, emoji previews, unread treatment, and child links to original messages.
+- Suppress: omit agent reaction notifications and explain the rule in the external prototype strip. Keep human activity and agent @mentions unchanged.
+- Differentiate: retain individual agent reactions in a separate, expandable Agent reactions section anchored below the main Activity list. Use secondary text and no unread dots or badge contribution; explain quiet behavior only outside Teams. Keep important agent events in the main feed.
+- Switching options resets the same scenario for comparison. Controls must expose selected state and visible keyboard focus.
+
 ### Layout Surfaces
 
 | Element | Hex | Usage |
@@ -259,5 +269,7 @@ Red pulsing arrows (`#E8173A`) cue the viewer to the next click target during a 
 - **Positioning is the caller's job.** Typically `position: absolute` anchored near the target, inside a wrapper with `pointer-events: none` so clicks pass through to the target underneath. Wrap `DemoArrow` in a positioning `<span>` / `<div>` rather than relying on the arrow's own layout.
 - **Arrows are ephemeral.** Track a `show/hide` state wherever the target's click handler lives and unmount the arrow once the target is clicked so it doesn't linger after the action is taken. Clearing persistently (rather than toggling) matches demo/tutorial conventions.
 - One arrow per target at a time — don't stack hints.
+- In the notification comparison, show one next-click arrow at a time: Aggregate summary → source reaction → important @mention → Suppress selector; Suppress @mention → human reaction → Differentiate selector; Differentiate section → quiet reaction → important @mention. Remove each cue after its target is used, and restart on option change or Reset demo.
+- Arrows are temporary walkthrough overlays, not Teams product chrome. Keep all step labels and instructions in the external prototype strip. Respect reduced-motion preferences by disabling arrow animation.
 
 The disabled scripted Jira flow in `ChatView.jsx` retains pre-`DemoArrow` inline arrow styles (`.main-compose-hint-arrow`, `.demo-hint-arrow-send` in `Compose.css`; `.agent-chat-hint-arrow` in `AgentsRail.css`) as a reference pattern only. Any new walkthrough should use `DemoArrow` instead.

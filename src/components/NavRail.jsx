@@ -10,6 +10,7 @@ import {
   MoreHorizontalRegular,
 } from '@fluentui/react-icons'
 import './NavRail.css'
+import { copilotIcon } from '../shared/assets'
 
 const navItems = [
   { id: 'activity', label: 'Activity', icon: AlertRegular, activeIcon: AlertFilled },
@@ -17,7 +18,7 @@ const navItems = [
   { id: 'calendar', label: 'Calendar', icon: CalendarLtrRegular },
   { id: 'calls', label: 'Calls', icon: CallRegular },
   { id: 'onedrive', label: 'OneDrive', icon: CloudRegular, iconClassName: 'app-rail-onedrive-icon' },
-  { id: 'copilot', label: 'Copilot', image: '/Copilot.svg' },
+  { id: 'copilot', label: 'Copilot', image: copilotIcon },
   { id: 'more', label: 'More', icon: MoreHorizontalRegular },
   { id: 'apps', label: 'Apps', icon: AddSquareRegular },
 ]

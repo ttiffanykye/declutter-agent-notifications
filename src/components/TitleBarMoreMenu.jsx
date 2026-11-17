@@ -14,7 +14,7 @@ import {
 } from '@fluentui/react-icons'
 import './TitleBarMoreMenu.css'
 
-export default function TitleBarMoreMenu({ children, onShowFre }) {
+export default function TitleBarMoreMenu({ children }) {
   return (
     <Menu>
       <MenuTrigger disableButtonEnhancement>{children}</MenuTrigger>
@@ -25,7 +25,6 @@ export default function TitleBarMoreMenu({ children, onShowFre }) {
           <MenuItem icon={<QuestionCircleRegular />}>Help</MenuItem>
           <MenuItem icon={<PersonFeedbackRegular />}>Feedback</MenuItem>
           <MenuDivider />
-          <MenuItem onClick={onShowFre}>About this prototype</MenuItem>
           <MenuItem>Keyboard shortcuts</MenuItem>
         </MenuList>
       </MenuPopover>

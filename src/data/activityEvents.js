@@ -23,6 +23,14 @@
 // event scrolls to a real, seeded piece of content and the demo reads true.
 
 export const activityEvents = [
+  { id: 'agent-mention-jira', type: 'mention', actorId: 4, chatId: 23, messageId: 'noise-jira-ask', time: 'Today 4:48 PM', unread: true },
+  { id: 'agent-mention-claude', type: 'mention', actorId: 2, chatId: 23, messageId: 'noise-claude-ask', time: 'Today 4:47 PM', unread: true },
+  { id: 'agent-jira-1', type: 'reaction', actorId: 4, chatId: 23, messageId: 'noise-launch-1', emoji: '👍', time: 'Today 4:46 PM', unread: true },
+  { id: 'agent-claude-1', type: 'reaction', actorId: 2, chatId: 23, messageId: 'noise-launch-3', emoji: '👍', time: 'Today 4:45 PM', unread: true },
+  { id: 'agent-jira-2', type: 'reaction', actorId: 4, chatId: 23, messageId: 'noise-launch-2', emoji: '✅', time: 'Today 4:44 PM', unread: true },
+  { id: 'agent-claude-2', type: 'reaction', actorId: 2, chatId: 23, messageId: 'noise-launch-4', emoji: '✅', time: 'Today 4:43 PM', unread: true },
+  { id: 'agent-jira-3', type: 'reaction', actorId: 4, chatId: 4, messageId: 14, emoji: '👍', time: 'Today 4:42 PM', unread: true },
+  { id: 'agent-claude-3', type: 'reaction', actorId: 2, chatId: 2, messageId: 16, emoji: '👍', time: 'Today 4:41 PM', unread: true },
   {
     id: 'a-1',
     type: 'reaction',

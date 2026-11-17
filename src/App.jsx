@@ -1,17 +1,20 @@
-import { useState, useCallback } from 'react'
-import { agentSessions as initialSessions, activityEvents as seedActivityEvents } from './data'
+import { useState, useCallback, useEffect } from 'react'
+import { agentSessions as initialSessions, activityEvents as seedActivityEvents, contacts } from './data'
+import { getActivityFeed, notificationOptions } from './shared/activityNotifications'
 import NavRail from './components/NavRail'
 import ChatList from './components/ChatList'
 import ChatView from './components/ChatView'
 import ActivityList from './components/ActivityList'
 import TitleBar from './components/TitleBar'
-import { FreModal } from './components/common'
+import { DemoArrow } from './components/common'
 import './App.css'
 
-export default function App() {
-  const [activeView, setActiveView] = useState('chat') // 'chat' | 'activity'
-  const [activeChatId, setActiveChatId] = useState(1)
-  const [readChatIds, setReadChatIds] = useState(() => new Set([1]))
+const agentIds = new Set(contacts.filter((contact) => contact.isAgent).map((contact) => contact.id))
+
+function TeamsPrototype({ option, demoTarget, onAdvanceDemo }) {
+  const [activeView, setActiveView] = useState('activity')
+  const [activeChatId, setActiveChatId] = useState(23)
+  const [readChatIds, setReadChatIds] = useState(() => new Set([23]))
   const [sessions, setSessions] = useState(initialSessions)
   const [dynamicSessionMessages, setDynamicSessionMessages] = useState({})
   // Activity feed: persist which events the user has opened so unread decorations clear.
@@ -21,13 +24,6 @@ export default function App() {
   // session (sessions rail), open a specific channel thread, or flash a
   // specific message so the user can see where a notification landed.
   const [navIntent, setNavIntent] = useState(null)
-  // FRE shows on every load while iterating on the prototype — dismiss only
-  // hides it for the current session. Swap to localStorage gating later if a
-  // real first-run-only behavior is needed.
-  const [showFre, setShowFre] = useState(true)
-
-  const dismissFre = useCallback(() => setShowFre(false), [])
-
   const selectChat = useCallback((chatId) => {
     setActiveChatId(chatId)
     setReadChatIds(prev => (prev.has(chatId) ? prev : new Set(prev).add(chatId)))
@@ -77,22 +73,25 @@ export default function App() {
     })
   }, [])
 
-  const activityUnreadCount = activityEvents.reduce((n, e) => n + (e.unread ? 1 : 0), 0)
+  const feed = getActivityFeed(activityEvents, option, agentIds)
 
   return (
     <div className="app">
-      <TitleBar onShowFre={() => setShowFre(true)} />
+      <TitleBar />
       <div className="app-body">
         <NavRail
           activeView={activeView}
           onSelectView={setActiveView}
-          activityUnreadCount={activityUnreadCount}
+          activityUnreadCount={feed.unreadCount}
         />
         {activeView === 'activity' ? (
           <ActivityList
-            events={activityEvents}
+            feed={feed}
+            option={option}
             activeEventId={activeActivityId}
             onSelectEvent={selectActivity}
+            demoTarget={demoTarget}
+            onAdvanceDemo={onAdvanceDemo}
           />
         ) : (
           <ChatList
@@ -113,61 +112,88 @@ export default function App() {
           clearNavIntent={clearNavIntent}
         />
       </div>
-      {showFre && (
-        <FreModal
-          title="Feature name"
-          subtitle="One-sentence pitch for what this feature is and why it matters to the audience watching the demo."
-          onDismiss={dismissFre}
-        >
-          <h3 className="fre-section-title">Today</h3>
-          <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Describe
-            the current experience the demo audience is familiar with — the
-            workflow, the surfaces, the people involved. Sed do eiusmod tempor
-            incididunt ut labore et dolore magna aliqua, ut enim ad minim
-            veniam, quis nostrud exercitation.
-          </p>
+    </div>
+  )
+}
 
-          <h3 className="fre-section-title">Problem</h3>
-          <p>
-            Duis aute irure dolor in reprehenderit in voluptate velit esse
-            cillum dolore. Name the friction sharply: what breaks down today,
-            who feels it, and how often. Excepteur sint occaecat cupidatat non
-            proident, sunt in culpa qui officia deserunt mollit anim id est
-            laborum, consectetur adipiscing elit sed do eiusmod.
-          </p>
+function optionFromUrl() {
+  const value = new URLSearchParams(window.location.search).get('option')
+  return notificationOptions.some((option) => option.id === value) ? value : '1'
+}
 
-          <h3 className="fre-section-title">Solution</h3>
-          <p>
-            Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
-            nisi ut aliquip ex ea commodo consequat. Walk through the new
-            feature you're showing — the surface, the interaction, the moment
-            of delight. Duis aute irure dolor in reprehenderit in voluptate
-            velit esse cillum dolore eu fugiat nulla pariatur.
-          </p>
-          <p>
-            Excepteur sint occaecat cupidatat non proident, sunt in culpa qui
-            officia deserunt mollit anim id est laborum. If the feature is
-            best understood through a sequence, list the key beats here so the
-            audience knows what to look for as the demo plays.
-          </p>
+export default function App() {
+  const [option, setOption] = useState(optionFromUrl)
+  const [reset, setReset] = useState(0)
+  const [demoStep, setDemoStep] = useState(0)
+  const selected = notificationOptions.find((item) => item.id === option)
+  const guidance = selected.walkthrough[demoStep]
+  const nextOption = option === '1' ? '2' : '3'
+  const advanceDemo = useCallback(() => setDemoStep((step) => step + 1), [])
+  const previewFeed = getActivityFeed(seedActivityEvents, option, agentIds)
+  const summaries = previewFeed.primary.filter((event) => event.members)
 
-          <h3 className="fre-section-title">What this Unlocks</h3>
-          <p>
-            Sed ut perspiciatis unde omnis iste natus error sit voluptatem
-            accusantium doloremque laudantium. Spell out the downstream wins —
-            what gets faster, easier, or newly possible because of this
-            feature. Totam rem aperiam, eaque ipsa quae ab illo inventore
-            veritatis et quasi architecto beatae vitae dicta sunt explicabo.
-          </p>
-          <p>
-            Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit
-            aut fugit, sed quia consequuntur magni dolores eos qui ratione
-            voluptatem sequi nesciunt. Close with the audience-specific
-            takeaway — what the viewer should remember after the demo ends.
-          </p>
-        </FreModal>
-      )}
+  useEffect(() => {
+    const onPopState = () => {
+      setOption(optionFromUrl())
+      setReset((value) => value + 1)
+      setDemoStep(0)
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  function selectOption(id) {
+    if (id === option) return
+    const url = new URL(window.location.href)
+    url.searchParams.set('option', id)
+    window.history.pushState(null, '', url)
+    setOption(id)
+    setDemoStep(0)
+  }
+
+  return (
+    <div className="prototype">
+      <header className="prototype-toolbar" aria-label="Prototype controls">
+        <div className="prototype-heading">
+          <span className="prototype-eyebrow">INTERACTIVE PROTOTYPE</span>
+          <strong>Declutter agent notifications</strong>
+        </div>
+        <div className="prototype-options" role="group" aria-label="Notification treatment">
+          {notificationOptions.map((item) => (
+            <button key={item.id} type="button" aria-pressed={option === item.id} onClick={() => selectOption(item.id)}>
+              <span>{item.id}</span> {item.name}
+              {guidance.target === 'next' && item.id === nextOption && (
+                <span className="prototype-option-hint" aria-hidden="true"><DemoArrow direction="down" /></span>
+              )}
+            </button>
+          ))}
+        </div>
+        <button className="prototype-reset" type="button" onClick={() => {
+          setReset((value) => value + 1)
+          setDemoStep(0)
+        }}>Reset demo</button>
+      </header>
+      <div className="prototype-description" role="status">
+        <strong>{selected.name}</strong>
+        <span>{selected.description}</span>
+        <span className="prototype-invariant">Human activity + agent @mentions preserved</span>
+        <span className="prototype-comparison">
+          {option === '1' && `${summaries.reduce((count, event) => count + event.members.length, 0)} agent reactions become ${summaries.length} daily summaries. Open a summary to review each message.`}
+          {option === '2' && `${previewFeed.suppressed.length} agent reactions did not create notifications. The reactions remain in their conversations.`}
+          {option === '3' && `${previewFeed.quiet.length} automated reactions are kept in Agent reactions, without unread dots or badge counts.`}
+        </span>
+        <span className="prototype-guidance">
+          <strong>{guidance.target === 'complete' ? 'Done' : `Step ${demoStep + 1} of ${selected.walkthrough.length}`}</strong>
+          {' '}{guidance.text}
+        </span>
+      </div>
+      <details className="prototype-overview">
+        <summary>About this prototype</summary>
+        <p>Frequent agent reactions can overwhelm Activity and bury the notifications that need your attention.</p>
+        <p>Compare aggregation, suppression, and differentiated handling during the Northwind launch. Human activity and agent @mentions remain visible and actionable.</p>
+        <p>Nothing is removed from conversations and agent activity is not restricted. Switching options resets the same starting scenario.</p>
+      </details>
+      <TeamsPrototype key={`${option}:${reset}`} option={option} demoTarget={guidance.target} onAdvanceDemo={advanceDemo} />
     </div>
   )
 }

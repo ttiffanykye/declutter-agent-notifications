@@ -45,7 +45,7 @@ export const messagesByContact = {
     { id: 13, senderId: 'me', text: 'Versioning — yes. Adding. Thanks Claude.', time: 'Tue 2:25 PM', reactions: [{ emoji: '🙏', count: 1 }] },
     { id: 14, senderId: 'me', text: 'Last thing today. Launch blog intro — critique?\n\n"Today we\'re shipping Agents Platform v2, the backbone of Northwind\'s internal agent ecosystem. The headline change: handoffs between agents now preserve context, so work delegated to one agent can be picked up by another without losing the thread."', time: 'Today 1:00 PM' },
     { id: 15, senderId: 2, text: 'Sentence one is fine; sentence two does the real work. Small tightens:\n\n• Drop "the backbone of Northwind\'s internal agent ecosystem" — reads like a press release.\n• Lead with the capability: "Handoffs between agents now preserve context — work delegated to one can be picked up by another without losing the thread."\n\nSuggested: "Today we\'re shipping Agents Platform v2. The big change: handoffs between agents now preserve context, so work delegated to one can be picked up by another without losing the thread."', time: 'Today 1:02 PM' },
-    { id: 16, senderId: 'me', text: 'Going with your version. Thanks.', time: 'Today 1:05 PM' },
+    { id: 16, senderId: 'me', text: 'Going with your version. Thanks.', time: 'Today 1:05 PM', reactions: [{ emoji: '👍', count: 1 }] },
   ],
 
   // ── Emma Larsen — QA (on PTO next week) ───────────────────────────────
@@ -93,7 +93,7 @@ export const messagesByContact = {
     { id: 11, senderId: 4, text: '2 open issues assigned to Kevin Park with launch-blocker tag:\n\n• JIRA-4552 — Handle delegation timeout during agent handoff (In Review, Due 4/22)\n• JIRA-4593 — Guest tenant blank page on expired token re-auth (New, Due 4/24)', time: 'Today 8:20 AM' },
     { id: 12, senderId: 'me', text: 'Show me the burndown for Sprint 14.', time: 'Today 8:22 AM' },
     { id: 13, senderId: 4, text: 'Sprint 14 burndown (as of 4/22):\n\n• Committed: 47 points\n• Completed: 38 points (81%)\n• In Progress: 6 points\n• Remaining: 3 points\n\nOn pace to close at ~96% completion by sprint end (4/25).', time: 'Today 8:22 AM' },
-    { id: 14, senderId: 'me', text: 'Create a ticket: "Document cross-tenant handoff for partner readouts" — assign to David Nguyen, priority Medium, due May 2.', time: 'Today 11:00 AM' },
+    { id: 14, senderId: 'me', text: 'Create a ticket: "Document cross-tenant handoff for partner readouts" — assign to David Nguyen, priority Medium, due May 2.', time: 'Today 11:00 AM', reactions: [{ emoji: '👍', count: 1 }] },
     {
       id: 15,
       senderId: 4,
@@ -656,6 +656,12 @@ export const messagesByContact = {
     { id: 16, senderId: 15, text: 'Fix in draft. 20-line change. Will have PR up before 7pm tonight.', time: 'Today 5:20 PM' },
     { id: 17, senderId: 12, text: 'Blog feedback — just read v2. Strong. One copy tweak: the social share paragraph is too long. Cut the last sentence.', time: 'Today 3:45 PM' },
     { id: 18, senderId: 'me', text: 'Cut. Also rebalanced the demo callout sizes — felt like the second one was getting too much visual weight.', time: 'Today 3:50 PM', reactions: [{ emoji: '📝', count: 2 }] },
+    { id: 'noise-launch-1', senderId: 'me', text: 'jira, keep JIRA-4593 on the launch-blocker list until Emma verifies the guest re-auth fix.', time: 'Today 4:32 PM', reactions: [{ emoji: '👍', count: 1 }] },
+    { id: 'noise-launch-2', senderId: 'me', text: 'David owns the cross-tenant handoff docs. JIRA-4595 is the tracking ticket.', time: 'Today 4:34 PM', reactions: [{ emoji: '✅', count: 1 }] },
+    { id: 'noise-launch-3', senderId: 'me', text: 'claude, use the context-preserving handoff framing for the April 25 readout.', time: 'Today 4:36 PM', reactions: [{ emoji: '👍', count: 1 }] },
+    { id: 'noise-launch-4', senderId: 'me', text: 'keep the partner asks separate from the launch risks. Rachel needs both for the readout.', time: 'Today 4:38 PM', reactions: [{ emoji: '✅', count: 1 }] },
+    { id: 'noise-claude-ask', senderId: 2, text: '@Alex Morgan, the readout framing is ready. Two options: lead with the handoff capability, or lead with the partner impact. Which should I use before sharing with Rachel?', time: 'Today 4:47 PM' },
+    { id: 'noise-jira-ask', senderId: 4, text: '@Alex Morgan: JIRA-4593 remains a launch blocker. Emma has not verified the guest re-auth fix. Please confirm whether to hold the April 25 sign-off.', time: 'Today 4:48 PM' },
   ],
 
   // ── Figma agent ───────────────────────────────────────────────────────

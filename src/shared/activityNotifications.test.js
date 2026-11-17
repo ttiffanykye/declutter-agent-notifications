@@ -1,0 +1,70 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { getActivityFeed } from './activityNotifications.js'
+import { activityEvents } from '../data/activityEvents.js'
+import { messagesByContact } from '../data/messages.js'
+
+const agentIds = new Set([2, 4])
+
+test('every demo notification points to its real message and conversation reaction', () => {
+  for (const event of activityEvents.filter((item) => agentIds.has(item.actorId))) {
+    const message = messagesByContact[event.chatId].find((item) => item.id === event.messageId)
+    assert.ok(message, `Missing source for ${event.id}`)
+    if (event.type === 'reaction') {
+      assert.equal(message.senderId, 'me')
+      assert.ok(message.reactions.some((reaction) => reaction.emoji === event.emoji))
+    } else {
+      assert.equal(message.senderId, event.actorId)
+    }
+  }
+})
+
+test('aggregates across conversations without losing source events or mutating input', () => {
+  const original = JSON.stringify(activityEvents)
+  const feed = getActivityFeed(activityEvents, '1', agentIds)
+  const groups = feed.primary.filter((event) => event.members)
+  assert.equal(feed.primary.length, 14)
+  assert.equal(feed.unreadCount, 8)
+  assert.equal(groups.length, 2)
+  for (const group of groups) {
+    assert.equal(group.members.length, 3)
+    assert.equal(new Set(group.members.map((event) => event.chatId)).size, 2)
+  }
+  assert.equal(JSON.stringify(activityEvents), original)
+})
+
+test('suppresses only agent reactions and preserves all other activity', () => {
+  const feed = getActivityFeed(activityEvents, '2', agentIds)
+  assert.equal(feed.suppressed.length, 6)
+  assert.equal(feed.primary.length, 12)
+  assert.equal(feed.unreadCount, 6)
+  assert.deepEqual(feed.primary, activityEvents.filter((event) =>
+    event.type !== 'reaction' || !agentIds.has(event.actorId)))
+  const reply = { id: 'agent-reply', actorId: 4, type: 'reply', unread: true }
+  assert.deepEqual(getActivityFeed([reply], '2', agentIds).primary, [reply])
+})
+
+test('differentiates agent reactions without dropping them or counting them as unread', () => {
+  const feed = getActivityFeed(activityEvents, '3', agentIds)
+  assert.equal(feed.quiet.length, 6)
+  assert.equal(feed.primary.length + feed.quiet.length, activityEvents.length)
+  assert.equal(feed.unreadCount, 6)
+  assert.deepEqual(feed.quiet, getActivityFeed(activityEvents, '2', agentIds).suppressed)
+})
+
+test('keeps daily buckets separate and clears a summary only after every member is read', () => {
+  const events = [
+    { id: 'r1', actorId: 4, type: 'reaction', time: 'Today 2:00 PM', unread: false },
+    { id: 'r2', actorId: 4, type: 'reaction', time: 'Today 1:00 PM', unread: true },
+    { id: 'r3', actorId: 4, type: 'reaction', time: 'Yesterday 1:00 PM', unread: true },
+  ]
+  const feed = getActivityFeed(events, '1', agentIds)
+  assert.equal(feed.primary.length, 2)
+  assert.equal(feed.primary[0].members.length, 2)
+  assert.equal(feed.unreadCount, 2)
+  const read = events.map((event) => ({ ...event, unread: false }))
+  assert.equal(getActivityFeed(read, '1', agentIds).unreadCount, 0)
+  assert.deepEqual(getActivityFeed([], '3', agentIds), {
+    primary: [], quiet: [], suppressed: [], unreadCount: 0,
+  })
+})

@@ -4,6 +4,28 @@ A high-fidelity static shell of the Microsoft Teams Chat UI, meant as a starting
 
 ## What's inside
 
+### Agent notification comparison
+
+The prototype opens in Activity. Use the controls **above the Teams shell** to compare:
+
+Public prototype: https://ttiffanykye.github.io/declutter-agent-notifications/?option=1
+
+The existing GitHub Pages workflow publishes updates pushed to `main`. Pages must use **GitHub Actions** as its build source; the workflow sets Vite's repository-relative asset base automatically.
+
+1. **Aggregate** (`?option=1`) — one expandable daily reaction summary per agent, across conversations. Each child opens its original message; the summary is unread until all its reactions have been opened.
+2. **Suppress** (`?option=2`) — agent reactions do not create Activity entries or contribute to the unread badge.
+3. **Differentiate** (`?option=3`) — agent reactions remain individually accessible in a separate, expandable quiet section, without unread dots or badge contributions.
+
+All three use the same Northwind launch scenario: six reactions from Jira and Claude, two agent @mentions requiring a decision, and the existing human activity. Human notifications and non-reaction agent events are preserved. No conversation messages or reactions are removed, and agent participation is not restricted.
+
+Switching options or selecting **Reset demo** restores the starting scenario, including unread state and conversation changes. The selected option is encoded in the URL for sharing and supports browser Back/Forward. Reopening or reloading a link starts a fresh demo; edits are not saved to a backend.
+
+All demo explanations, comparison metrics, and instructions stay above and outside the Teams interface. **About this prototype** expands in that external area, not inside a Teams menu. The Teams shell contains only conversation content and the proposed interactive notification treatment.
+
+Red arrows guide each option's next click, with step instructions in the external strip. Follow a summary or quiet reaction back to its source, then check an important @mention; Suppress also highlights an unchanged human reaction. Each arrow disappears as its target is used. Option changes and **Reset demo** replay the walkthrough; reduced-motion preferences disable the pulse.
+
+Run the notification-policy checks with `node --test src\shared\activityNotifications.test.js`.
+
 - **Teams chat UI** — title bar, nav rail, chat list, chat view, compose, sessions rail, agents rail, channel-post threads
 - **Realistic mock data** — contacts, conversations, agents, sessions, channels and channel posts — populated so the shell looks lived-in out of the box
 - **Reactions, @mentions, reply threads, Adaptive Cards** — the message-level patterns partners expect from Teams, ready to wire up
