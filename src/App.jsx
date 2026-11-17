@@ -180,7 +180,7 @@ export default function App() {
         <span className="prototype-comparison">
           {option === '1' && `${summaries.reduce((count, event) => count + event.members.length, 0)} agent reactions become ${summaries.length} daily summaries. Open a summary to review each message.`}
           {option === '2' && `${previewFeed.suppressed.length} agent reactions did not create notifications. The reactions remain in their conversations.`}
-          {option === '3' && `${previewFeed.quiet.length} automated reactions are kept in Agent reactions, without unread dots or badge counts.`}
+          {option === '3' && `${previewFeed.quiet.length} agent notifications, including reactions and @mentions, are kept in Agent notifications, without unread dots or badge counts.`}
         </span>
         <span className="prototype-guidance">
           <strong>{guidance.target === 'complete' ? 'Done' : `Step ${demoStep + 1} of ${selected.walkthrough.length}`}</strong>

@@ -198,7 +198,7 @@ export default function ActivityList({ feed, option, activeEventId, onSelectEven
             if (e.currentTarget.open && demoTarget === 'quiet') onAdvanceDemo()
           }}>
             <summary className={demoTarget === 'quiet' ? 'activity-demo-target' : undefined}>
-              <strong>Agent reactions <span>{feed.quiet.length}</span></strong>
+              <strong>Agent notifications <span>{feed.quiet.length}</span></strong>
               {demoTarget === 'quiet' && <span className="activity-demo-hint" aria-hidden="true"><DemoArrow direction="left" /></span>}
             </summary>
             {feed.quiet.map((event) => (

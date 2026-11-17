@@ -44,12 +44,26 @@ test('suppresses only agent reactions and preserves all other activity', () => {
   assert.deepEqual(getActivityFeed([reply], '2', agentIds).primary, [reply])
 })
 
-test('differentiates agent reactions without dropping them or counting them as unread', () => {
+test('differentiates all agent notifications without dropping them or counting them as unread', () => {
   const feed = getActivityFeed(activityEvents, '3', agentIds)
-  assert.equal(feed.quiet.length, 6)
+  assert.equal(feed.quiet.length, 8)
   assert.equal(feed.primary.length + feed.quiet.length, activityEvents.length)
-  assert.equal(feed.unreadCount, 6)
-  assert.deepEqual(feed.quiet, getActivityFeed(activityEvents, '2', agentIds).suppressed)
+  assert.equal(feed.unreadCount, 4)
+  assert.deepEqual(feed.quiet, activityEvents.filter((event) => agentIds.has(event.actorId)))
+  assert.deepEqual(feed.primary, activityEvents.filter((event) => !agentIds.has(event.actorId)))
+  assert.deepEqual(feed.suppressed, [])
+})
+
+test('separates agent replies as well as reactions and mentions, regardless of read state', () => {
+  const events = [
+    { id: 'agent-reply', actorId: 4, type: 'reply', unread: true },
+    { id: 'human-mention', actorId: 3, type: 'mention', unread: true },
+    { id: 'agent-read-mention', actorId: 2, type: 'mention', unread: false },
+  ]
+  const feed = getActivityFeed(events, '3', agentIds)
+  assert.deepEqual(feed.quiet, [events[0], events[2]])
+  assert.deepEqual(feed.primary, [events[1]])
+  assert.equal(feed.unreadCount, 1)
 })
 
 test('keeps daily buckets separate and clears a summary only after every member is read', () => {

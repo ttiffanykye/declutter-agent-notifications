@@ -17,17 +17,17 @@ export const notificationOptions = [
     walkthrough: [
       { target: 'agent-mention-jira', text: "Open Jira's @mention. Important agent activity still reaches you." },
       { target: 'a-1', text: "Open Emma's reaction. Human notifications are unchanged." },
-      { target: 'next', text: 'Choose 3 Differentiate above to find agent reactions in a separate section.' },
+      { target: 'next', text: 'Choose 3 Differentiate above to find all agent notifications in a separate section.' },
     ],
   },
   {
     id: '3',
     name: 'Differentiate',
-    description: 'Agent reactions appear in a quiet section, without unread dots or badge counts.',
+    description: 'All agent notifications appear in a quiet section, without unread dots or badge counts.',
     walkthrough: [
-      { target: 'quiet', text: 'Expand Agent reactions at the bottom of Activity.' },
+      { target: 'quiet', text: 'Expand Agent notifications at the bottom of Activity.' },
       { target: 'agent-jira-1', text: 'Open the first agent reaction. Notice that the Activity unread count does not change.' },
-      { target: 'agent-mention-jira', text: "Open Jira's @mention in the main feed. Important agent activity still gets normal treatment." },
+      { target: 'agent-mention-jira', text: "Open Jira's @mention in Agent notifications. Agent @mentions remain actionable in the same quiet section." },
       { target: 'complete', text: 'Walkthrough complete. Compare another option, or select Reset demo to replay the arrows.' },
     ],
   },
@@ -40,13 +40,14 @@ export function getActivityFeed(events, option, agentIds) {
   const groups = new Map()
 
   for (const event of events) {
-    const agentReaction = event.type === 'reaction' && agentIds.has(event.actorId)
-    if (!agentReaction) {
+    const isAgent = agentIds.has(event.actorId)
+    const agentReaction = event.type === 'reaction' && isAgent
+    if (option === '3' && isAgent) {
+      quiet.push(event)
+    } else if (!agentReaction) {
       primary.push(event)
     } else if (option === '2') {
       suppressed.push(event)
-    } else if (option === '3') {
-      quiet.push(event)
     } else {
       const day = event.time.replace(/\s+\d{1,2}:\d{2} [AP]M$/, '')
       const key = `${event.actorId}:${day}`

@@ -14,7 +14,7 @@ The existing GitHub Pages workflow publishes updates pushed to `main`. Pages mus
 
 1. **Aggregate** (`?option=1`) — one expandable daily reaction summary per agent, across conversations. Each child opens its original message; the summary is unread until all its reactions have been opened.
 2. **Suppress** (`?option=2`) — agent reactions do not create Activity entries or contribute to the unread badge.
-3. **Differentiate** (`?option=3`) — agent reactions remain individually accessible in a separate, expandable quiet section, without unread dots or badge contributions.
+3. **Differentiate** (`?option=3`) — all agent notifications, including reactions, @mentions, and replies, remain individually accessible in a separate, expandable **Agent notifications** section at the bottom of Activity, without unread dots or badge contributions. The main feed contains only human activity.
 
 All three use the same Northwind launch scenario: six reactions from Jira and Claude, two agent @mentions requiring a decision, and the existing human activity. Human notifications and non-reaction agent events are preserved. No conversation messages or reactions are removed, and agent participation is not restricted.
 

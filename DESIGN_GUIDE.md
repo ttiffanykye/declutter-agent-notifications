@@ -6,10 +6,10 @@
 
 - Keep the three-option demo selector outside and above the Teams shell. Use a white toolbar, neutral segmented-control track, and a white selected option with Teams-purple text.
 - Preserve the shared Teams chrome and conversation content across all options. A compact neutral explanation strip identifies the active treatment; demo controls are not proposed Teams product chrome.
-- All demo captions, metrics, policy explanations, instructional text, and the prototype overview belong outside and above the Teams interface. Never place explanatory notes in Activity, notification rows, or Teams menus. Inside the shell, keep only functional proposed UI: notifications, summary expanders, and the Agent reactions section.
+- All demo captions, metrics, policy explanations, instructional text, and the prototype overview belong outside and above the Teams interface. Never place explanatory notes in Activity, notification rows, or Teams menus. Inside the shell, keep only functional proposed UI: notifications, summary expanders, and the Agent notifications section.
 - Aggregate: expandable daily agent summaries with existing avatars, emoji previews, unread treatment, and child links to original messages.
 - Suppress: omit agent reaction notifications and explain the rule in the external prototype strip. Keep human activity and agent @mentions unchanged.
-- Differentiate: retain individual agent reactions in a separate, expandable Agent reactions section anchored below the main Activity list. Use secondary text and no unread dots or badge contribution; explain quiet behavior only outside Teams. Keep important agent events in the main feed.
+- Differentiate: retain all individual agent notifications, including reactions, @mentions, and replies, in a separate, expandable Agent notifications section anchored below the main Activity list. Use secondary text and no unread dots or badge contribution; explain quiet behavior only outside Teams. Keep only human events in the main feed.
 - Switching options resets the same scenario for comparison. Controls must expose selected state and visible keyboard focus.
 
 ### Layout Surfaces
