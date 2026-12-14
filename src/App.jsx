@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
 import { agentSessions as initialSessions, activityEvents as seedActivityEvents, contacts } from './data'
-import { getActivityFeed, notificationOptions } from './shared/activityNotifications'
+import { getActivityFeed, getAggregationFeed, aggregationOptions, notificationOptions } from './shared/activityNotifications'
 import NavRail from './components/NavRail'
 import ChatList from './components/ChatList'
 import ChatView from './components/ChatView'
@@ -11,7 +11,7 @@ import './App.css'
 
 const agentIds = new Set(contacts.filter((contact) => contact.isAgent).map((contact) => contact.id))
 
-function TeamsPrototype({ option, demoTarget, onAdvanceDemo }) {
+function TeamsPrototype({ option, aggregationScope, demoTarget, onAdvanceDemo }) {
   const [activeView, setActiveView] = useState('activity')
   const [activeChatId, setActiveChatId] = useState(23)
   const [readChatIds, setReadChatIds] = useState(() => new Set([23]))
@@ -73,7 +73,9 @@ function TeamsPrototype({ option, demoTarget, onAdvanceDemo }) {
     })
   }, [])
 
-  const feed = getActivityFeed(activityEvents, option, agentIds)
+  const feed = aggregationScope
+    ? getAggregationFeed(activityEvents, aggregationScope, agentIds)
+    : getActivityFeed(activityEvents, option, agentIds)
 
   return (
     <div className="app">
@@ -121,7 +123,7 @@ function optionFromUrl() {
   return notificationOptions.some((option) => option.id === value) ? value : '1'
 }
 
-export default function App() {
+function PolicyPrototype() {
   const [option, setOption] = useState(optionFromUrl)
   const [reset, setReset] = useState(0)
   const [demoStep, setDemoStep] = useState(0)
@@ -172,6 +174,7 @@ export default function App() {
           setReset((value) => value + 1)
           setDemoStep(0)
         }}>Reset demo</button>
+        <a className="prototype-switch" href="?prototype=aggregation&option=per-agent">Aggregation-only prototype</a>
       </header>
       <div className="prototype-description" role="status">
         <strong>{selected.name}</strong>
@@ -196,4 +199,85 @@ export default function App() {
       <TeamsPrototype key={`${option}:${reset}`} option={option} demoTarget={guidance.target} onAdvanceDemo={advanceDemo} />
     </div>
   )
+}
+
+function aggregationOptionFromUrl() {
+  const value = new URLSearchParams(window.location.search).get('option')
+  return aggregationOptions.some((option) => option.id === value) ? value : 'per-agent'
+}
+
+function AggregationPrototype() {
+  const [option, setOption] = useState(aggregationOptionFromUrl)
+  const [reset, setReset] = useState(0)
+  const selected = aggregationOptions.find((item) => item.id === option)
+  const feed = getAggregationFeed(seedActivityEvents, option, agentIds)
+  const groupedReactions = feed.primary.filter((event) => event.members)
+  const reactionCount = seedActivityEvents.filter((event) =>
+    event.type === 'reaction' && agentIds.has(event.actorId)).length
+  const groupedReactionCount = groupedReactions.reduce(
+    (count, event) => count + event.members.length,
+    0,
+  )
+  const reactionNotificationCount = feed.primary.filter((event) =>
+    event.type === 'reaction' && agentIds.has(event.actorId)).length
+
+  useEffect(() => {
+    const onPopState = () => {
+      setOption(aggregationOptionFromUrl())
+      setReset((value) => value + 1)
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  function selectOption(id) {
+    if (id === option) return
+    const url = new URL(window.location.href)
+    url.searchParams.set('prototype', 'aggregation')
+    url.searchParams.set('option', id)
+    window.history.pushState(null, '', url)
+    setOption(id)
+  }
+
+  return (
+    <div className="prototype">
+      <header className="prototype-toolbar" aria-label="Prototype controls">
+        <div className="prototype-heading">
+          <span className="prototype-eyebrow">AGGREGATION PROTOTYPE</span>
+          <strong>Agent reaction summaries</strong>
+        </div>
+        <div className="prototype-options" role="group" aria-label="Aggregation scope">
+          {aggregationOptions.map((item) => (
+            <button key={item.id} type="button" aria-pressed={option === item.id} onClick={() => selectOption(item.id)}>
+              {item.name}
+            </button>
+          ))}
+        </div>
+        <button className="prototype-reset" type="button" onClick={() => setReset((value) => value + 1)}>Reset demo</button>
+        <a className="prototype-switch" href="?option=1">Full notification comparison</a>
+      </header>
+      <div className="prototype-description" role="status">
+        <strong>{selected.name}</strong>
+        <span>{selected.description}</span>
+        <span className="prototype-invariant">Human activity and agent @mentions stay unchanged</span>
+        <span className="prototype-comparison">
+          {option === 'per-agent'
+            ? `${reactionCount} agent reactions become ${groupedReactions.length} daily summaries across conversations.`
+            : `${groupedReactionCount} reactions combine into ${groupedReactions.length} conversation summaries; ${reactionNotificationCount - groupedReactions.length} one-off reactions stay individual.`}
+        </span>
+      </div>
+      <details className="prototype-overview">
+        <summary>About this prototype</summary>
+        <p>Compare two ways to group agent reactions while keeping every original message and human notification available.</p>
+        <p>Per agent groups reactions across conversations into one daily summary. Per conversation combines only multiple reactions in the same conversation; one-off reactions remain individual.</p>
+        <p>Expand a summary, then select a reaction to jump to its message. Switching options or selecting Reset demo restores the starting scenario.</p>
+      </details>
+      <TeamsPrototype key={`${option}:${reset}`} option="aggregation" aggregationScope={option} />
+    </div>
+  )
+}
+
+export default function App() {
+  const isAggregationPrototype = new URLSearchParams(window.location.search).get('prototype') === 'aggregation'
+  return isAggregationPrototype ? <AggregationPrototype /> : <PolicyPrototype />
 }

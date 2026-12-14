@@ -5,6 +5,7 @@
 ### Agent notification comparison
 
 - Keep the three-option demo selector outside and above the Teams shell. Use a white toolbar, neutral segmented-control track, and a white selected option with Teams-purple text.
+- The aggregation-only shareable prototype uses the same external toolbar and Teams shell, with two options: per agent (across conversations) and per conversation (within a conversation).
 - Preserve the shared Teams chrome and conversation content across all options. A compact neutral explanation strip identifies the active treatment; demo controls are not proposed Teams product chrome.
 - All demo captions, metrics, policy explanations, instructional text, and the prototype overview belong outside and above the Teams interface. Never place explanatory notes in Activity, notification rows, or Teams menus. Inside the shell, keep only functional proposed UI: notifications, summary expanders, and the Agent notifications section.
 - Aggregate: expandable daily agent summaries with existing avatars, emoji previews, unread treatment, and child links to original messages.

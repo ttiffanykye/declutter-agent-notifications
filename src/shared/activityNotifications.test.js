@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getActivityFeed } from './activityNotifications.js'
+import { getActivityFeed, getAggregationFeed } from './activityNotifications.js'
 import { activityEvents } from '../data/activityEvents.js'
 import { messagesByContact } from '../data/messages.js'
 
@@ -30,6 +30,37 @@ test('aggregates across conversations without losing source events or mutating i
     assert.equal(group.members.length, 3)
     assert.equal(new Set(group.members.map((event) => event.chatId)).size, 2)
   }
+  assert.equal(JSON.stringify(activityEvents), original)
+})
+
+test('per-agent aggregation keeps one daily summary across conversations', () => {
+  const feed = getAggregationFeed(activityEvents, 'per-agent', agentIds)
+  const groups = feed.primary.filter((event) => event.members)
+
+  assert.equal(groups.length, 2)
+  assert.ok(groups.every((group) => group.members.length === 3))
+  assert.ok(groups.every((group) => new Set(group.members.map((member) => member.chatId)).size === 2))
+})
+
+test('aggregates multiple agent reactions per conversation and keeps single reactions individual', () => {
+  const original = JSON.stringify(activityEvents)
+  const feed = getAggregationFeed(activityEvents, 'per-conversation', agentIds)
+  const groups = feed.primary.filter((event) => event.members)
+  const individualAgentReactions = feed.primary.filter((event) =>
+    !event.members && event.type === 'reaction' && agentIds.has(event.actorId))
+
+  assert.equal(groups.length, 2)
+  assert.ok(groups.every((group) => group.members.length === 2))
+  assert.ok(groups.every((group) => group.chatId === 23))
+  assert.equal(individualAgentReactions.length, 2)
+  assert.deepEqual(
+    individualAgentReactions.map((event) => event.chatId).sort(),
+    [2, 4],
+  )
+  assert.equal(
+    feed.primary.flatMap((event) => event.members || [event]).length,
+    activityEvents.length,
+  )
   assert.equal(JSON.stringify(activityEvents), original)
 })
 

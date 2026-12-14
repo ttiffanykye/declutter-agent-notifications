@@ -33,6 +33,62 @@ export const notificationOptions = [
   },
 ]
 
+export const aggregationOptions = [
+  {
+    id: 'per-agent',
+    name: 'Per agent',
+    description: 'One daily summary per agent across conversations. Expand it to open each reacted-to message.',
+  },
+  {
+    id: 'per-conversation',
+    name: 'Per conversation',
+    description: 'Combine an agent’s reactions to multiple messages in the same conversation.',
+  },
+]
+
+export function getAggregationFeed(events, scope, agentIds) {
+  const primary = []
+  const groups = new Map()
+
+  for (const event of events) {
+    if (event.type !== 'reaction' || !agentIds.has(event.actorId)) {
+      primary.push(event)
+      continue
+    }
+
+    const day = event.time.replace(/\s+\d{1,2}:\d{2} [AP]M$/, '')
+    const conversation = scope === 'per-conversation' ? `:${event.chatId}` : ''
+    const key = `${event.actorId}${conversation}:${day}`
+    let group = groups.get(key)
+    if (!group) {
+      group = {
+        ...event,
+        id: `aggregate:${key}`,
+        aggregationScope: scope,
+        members: [],
+        unread: false,
+      }
+      groups.set(key, group)
+      primary.push(group)
+    }
+    group.members.push(event)
+    group.unread ||= event.unread
+  }
+
+  const notifications = scope === 'per-conversation'
+    ? primary.flatMap((event) => (
+      event.members?.length === 1 ? event.members : [event]
+    ))
+    : primary
+
+  return {
+    primary: notifications,
+    quiet: [],
+    suppressed: [],
+    unreadCount: notifications.filter((event) => event.unread).length,
+  }
+}
+
 export function getActivityFeed(events, option, agentIds) {
   const primary = []
   const quiet = []

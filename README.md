@@ -10,6 +10,8 @@ The prototype opens in Activity. Use the controls **above the Teams shell** to c
 
 Public prototype: https://ttiffanykye.github.io/declutter-agent-notifications/?option=1
 
+Aggregation-only prototype: https://ttiffanykye.github.io/declutter-agent-notifications/?prototype=aggregation&option=per-agent
+
 The existing GitHub Pages workflow publishes updates pushed to `main`. Pages must use **GitHub Actions** as its build source; the workflow sets Vite's repository-relative asset base automatically.
 
 1. **Aggregate** (`?option=1`) — one expandable daily reaction summary per agent, across conversations. Each child opens its original message; the summary is unread until all its reactions have been opened.
@@ -19,6 +21,10 @@ The existing GitHub Pages workflow publishes updates pushed to `main`. Pages mus
 All three use the same Northwind launch scenario: six reactions from Jira and Claude, two agent @mentions requiring a decision, and the existing human activity. Human notifications and non-reaction agent events are preserved. No conversation messages or reactions are removed, and agent participation is not restricted.
 
 Switching options or selecting **Reset demo** restores the starting scenario, including unread state and conversation changes. The selected option is encoded in the URL for sharing and supports browser Back/Forward. Reopening or reloading a link starts a fresh demo; edits are not saved to a backend.
+
+The aggregation-only prototype compares two ways to group agent reactions:
+1. **Per agent** — one daily summary per agent across conversations.
+2. **Per conversation** — combine multiple reactions from the same agent in one conversation; one-off reactions stay individual.
 
 All demo explanations, comparison metrics, and instructions stay above and outside the Teams interface. **About this prototype** expands in that external area, not inside a Teams menu. The Teams shell contains only conversation content and the proposed interactive notification treatment.
 

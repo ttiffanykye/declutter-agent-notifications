@@ -124,6 +124,7 @@ function ActivityItem({ event, activeEventId, onSelectEvent, quiet = false, show
 function AggregatedReactions({ event, activeEventId, onSelectEvent, demoTarget, onAdvanceDemo }) {
   const actor = contacts.find((contact) => contact.id === event.actorId)
   const conversationCount = new Set(event.members.map((member) => member.chatId)).size
+  const conversation = contacts.find((contact) => contact.id === event.chatId)
   const showDemoArrow = demoTarget === 'aggregate' && event.actorId === 4
   return (
     <details className="activity-aggregate" onToggle={(e) => {
@@ -132,8 +133,14 @@ function AggregatedReactions({ event, activeEventId, onSelectEvent, demoTarget, 
       <summary className={`activity-item${event.unread ? ' activity-item-unread' : ''}${showDemoArrow ? ' activity-demo-target' : ''}`}>
         <Avatar contact={actor} size={32} />
         <div className="activity-body">
-          <div className="activity-title">{actor.name} reacted to {event.members.length} of your messages</div>
-          <div className="activity-preview">{[...new Set(event.members.map((member) => member.emoji))].join(' ')} across {conversationCount} conversation{conversationCount === 1 ? '' : 's'}</div>
+          <div className="activity-title">
+            {actor.name} reacted to {event.members.length} of your messages
+            {event.aggregationScope === 'per-conversation' && conversation ? ` in ${conversation.name}` : ''}
+          </div>
+          <div className="activity-preview">
+            {[...new Set(event.members.map((member) => member.emoji))].join(' ')}
+            {event.aggregationScope !== 'per-conversation' && ` across ${conversationCount} conversation${conversationCount === 1 ? '' : 's'}`}
+          </div>
           <div className="activity-meta">{event.time}</div>
         </div>
         {!showDemoArrow && <span className="activity-expand-icon" aria-hidden="true"><ChevronDown /></span>}
