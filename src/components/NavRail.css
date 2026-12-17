@@ -94,3 +94,40 @@
   width: 24px;
   height: 24px;
 }
+
+.app-rail-chat-experience {
+  width: 52px;
+  align-items: stretch;
+  padding-top: 6px;
+  background: #F7F7F7;
+}
+
+.app-rail-chat-experience .app-rail-tab {
+  width: 52px;
+  min-height: 48px;
+  padding: 8px 0;
+}
+
+.app-rail-chat-experience .app-rail-tab:not(button) {
+  cursor: default;
+}
+
+.app-rail-chat-experience .app-rail-label {
+  display: none;
+}
+
+.app-rail-chat-experience .app-rail-active-bar {
+  top: 0;
+  left: 0;
+  height: 100%;
+}
+
+.app-rail-chat-experience .app-rail-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.app-rail-chat-experience .app-rail-badge {
+  top: 4px;
+  left: calc(50% + 1px);
+}

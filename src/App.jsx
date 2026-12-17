@@ -11,8 +11,8 @@ import './App.css'
 
 const agentIds = new Set(contacts.filter((contact) => contact.isAgent).map((contact) => contact.id))
 
-function TeamsPrototype({ option, aggregationScope, demoTarget, onAdvanceDemo }) {
-  const [activeView, setActiveView] = useState('activity')
+function TeamsPrototype({ option, aggregationScope, demoTarget, onAdvanceDemo, initialView = 'activity', chatExperience = false }) {
+  const [activeView, setActiveView] = useState(initialView)
   const [activeChatId, setActiveChatId] = useState(23)
   const [readChatIds, setReadChatIds] = useState(() => new Set([23]))
   const [sessions, setSessions] = useState(initialSessions)
@@ -85,6 +85,7 @@ function TeamsPrototype({ option, aggregationScope, demoTarget, onAdvanceDemo })
           activeView={activeView}
           onSelectView={setActiveView}
           activityUnreadCount={feed.unreadCount}
+          chatExperience={chatExperience}
         />
         {activeView === 'activity' ? (
           <ActivityList
@@ -100,6 +101,7 @@ function TeamsPrototype({ option, aggregationScope, demoTarget, onAdvanceDemo })
             activeChatId={activeChatId}
             onSelectChat={selectChat}
             readChatIds={readChatIds}
+            chatExperience={chatExperience}
           />
         )}
         <ChatView
@@ -175,6 +177,7 @@ function PolicyPrototype() {
           setDemoStep(0)
         }}>Reset demo</button>
         <a className="prototype-switch" href="?prototype=aggregation&option=per-agent">Aggregation-only prototype</a>
+        <a className="prototype-switch" href="?prototype=chat">Chat experience prototype</a>
       </header>
       <div className="prototype-description" role="status">
         <strong>{selected.name}</strong>
@@ -255,6 +258,7 @@ function AggregationPrototype() {
         </div>
         <button className="prototype-reset" type="button" onClick={() => setReset((value) => value + 1)}>Reset demo</button>
         <a className="prototype-switch" href="?option=1">Full notification comparison</a>
+        <a className="prototype-switch" href="?prototype=chat">Chat experience prototype</a>
       </header>
       <div className="prototype-description" role="status">
         <strong>{selected.name}</strong>
@@ -277,7 +281,30 @@ function AggregationPrototype() {
   )
 }
 
+function ChatExperiencePrototype() {
+  return (
+    <div className="prototype">
+      <header className="prototype-toolbar" aria-label="Prototype controls">
+        <div className="prototype-heading">
+          <span className="prototype-eyebrow">CHAT EXPERIENCE PROTOTYPE</span>
+          <strong>Chat navigation and notification filters</strong>
+        </div>
+        <a className="prototype-switch" href="?prototype=aggregation&option=per-agent">Aggregation prototype</a>
+        <a className="prototype-switch" href="?option=1">Full notification comparison</a>
+      </header>
+      <TeamsPrototype
+        key="chat-experience"
+        option="chat"
+        initialView="chat"
+        chatExperience
+      />
+    </div>
+  )
+}
+
 export default function App() {
-  const isAggregationPrototype = new URLSearchParams(window.location.search).get('prototype') === 'aggregation'
-  return isAggregationPrototype ? <AggregationPrototype /> : <PolicyPrototype />
+  const prototype = new URLSearchParams(window.location.search).get('prototype')
+  if (prototype === 'chat') return <ChatExperiencePrototype />
+  if (prototype === 'aggregation') return <AggregationPrototype />
+  return <PolicyPrototype />
 }

@@ -396,3 +396,279 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Chat experience prototype */
+.chat-list-panel-experience {
+  position: relative;
+  width: 292px;
+  background: #FAFAFA;
+}
+
+.chat-list-panel-experience .chat-list-header {
+  height: 58px;
+  padding: 0 12px 0 16px;
+  border-bottom: 0;
+  flex-shrink: 0;
+}
+
+.chat-list-panel-experience .chat-list-title {
+  font-size: 18px;
+}
+
+.chat-list-panel-experience .chat-list-actions {
+  gap: 4px;
+}
+
+.chat-list-panel-experience .icon-btn {
+  width: 26px;
+  height: 28px;
+}
+
+.chat-list-panel-experience .icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.chat-list-panel-experience .compose-btn-group {
+  gap: 0;
+}
+
+.chat-list-panel-experience .compose-chevron {
+  width: 16px;
+  margin-left: -4px;
+}
+
+.chat-list-panel-experience .chat-experience-slices {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px 8px 16px;
+  flex-shrink: 0;
+}
+
+.chat-experience-slice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 9px;
+  border: 1px solid #D1D1D1;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #424242;
+  font-family: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chat-experience-slice svg {
+  width: 15px;
+  height: 15px;
+}
+
+.chat-experience-slice:hover,
+.chat-experience-slice.active {
+  background: #FFFFFF;
+  border-color: #C8C8C8;
+  color: #242424;
+}
+
+.chat-experience-slice.active {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+
+.chat-experience-picker-wrap {
+  position: relative;
+}
+
+.chat-experience-activity-picker {
+  gap: 5px;
+  width: 48px;
+  padding: 0 5px;
+}
+
+.chat-experience-activity-picker svg:last-child {
+  width: 12px;
+  height: 12px;
+}
+
+.chat-list-panel-experience .chat-selected-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 16px 8px;
+  flex-shrink: 0;
+}
+
+.chat-selected-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 7px 0 9px;
+  border: 0;
+  border-radius: 14px;
+  background: #E8EBFA;
+  color: #424242;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chat-selected-filter span {
+  color: #5B5FC7;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.chat-experience-menu {
+  position: absolute;
+  z-index: 5;
+  min-width: 190px;
+  padding: 5px 0;
+  border: 1px solid #D1D1D1;
+  border-radius: 6px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .16);
+  color: #242424;
+}
+
+.chat-experience-activity-menu {
+  top: 32px;
+  right: 0;
+  min-width: 150px;
+}
+
+.chat-experience-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #424242;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-experience-menu > button:hover,
+.chat-experience-menu > button.selected {
+  background: #F5F5F5;
+  color: #242424;
+}
+
+.chat-experience-menu > button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #616161;
+}
+
+.chat-experience-menu > button > span:first-of-type {
+  flex: 1;
+}
+
+.chat-menu-check {
+  color: #242424;
+  font-size: 15px;
+}
+
+.chat-filter-menu {
+  top: 49px;
+  right: 34px;
+  width: 218px;
+}
+
+.chat-filter-source-label {
+  display: block;
+  padding: 8px 12px 5px;
+  color: #424242;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chat-filter-menu select {
+  width: calc(100% - 24px);
+  height: 32px;
+  margin: 0 12px 8px;
+  padding: 0 8px;
+  border: 1px solid #8A8886;
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: #242424;
+  font: inherit;
+  font-size: 12px;
+}
+
+.chat-filter-menu-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: #E8E8E8;
+}
+
+.chat-experience-menu > button.chat-clear-filters {
+  color: #5B5FC7;
+  font-weight: 500;
+}
+
+.chat-list-panel-experience .chat-list-items {
+  padding-top: 2px;
+}
+
+.chat-list-panel-experience .chat-list-section-header {
+  height: 30px;
+  padding-left: 16px;
+  font-size: 13px;
+}
+
+.chat-list-panel-experience .chat-list-items > .chat-list-section-header {
+  margin-top: 9px;
+}
+
+.chat-list-panel-experience .chat-list-item {
+  gap: 10px;
+  height: 34px;
+  padding: 0 12px;
+  margin: 0 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.chat-list-panel-experience .chat-list-item.selected,
+.chat-list-panel-experience .chat-list-item:hover {
+  background: #FCFBFA;
+}
+
+.chat-list-panel-experience .chat-list-item .chat-item-name {
+  font-size: 13px;
+}
+
+.chat-list-panel-experience .team-row {
+  height: 34px;
+  padding-left: 12px;
+}
+
+.chat-list-panel-experience .channel-row {
+  height: 32px;
+}
+
+.chat-filter-trigger-active,
+.chat-filter-trigger-active:hover {
+  background: #E8EBFA;
+  color: #5B5FC7;
+}
+
+.chat-list-panel-experience button:focus-visible,
+.chat-list-panel-experience select:focus-visible {
+  outline: 2px solid #5B5FC7;
+  outline-offset: 1px;
+}
